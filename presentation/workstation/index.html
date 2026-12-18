@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAST workstation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>LAST</b><span>Autofocus and stigmation workstation</span></div>
+  <div class="modes" role="tablist" aria-label="Operating mode">
+    <button role="tab" data-mode="manual">Manual</button>
+    <button role="tab" data-mode="auto">Auto</button>
+    <button role="tab" data-mode="compare">Compare</button>
+  </div>
+  <button class="about-link" id="about-open">About this workstation</button>
+</header>
+
+<main class="desk">
+  <section class="stage" aria-label="Image area">
+    <div class="views" id="views"></div>
+    <div class="strips" id="strips"></div>
+  </section>
+
+  <aside class="panel" aria-label="Operation panel">
+    <section class="group">
+      <h2>Episode</h2>
+      <div class="row">
+        <label for="start">Start</label>
+        <select id="start"></select>
+        <button id="random" title="Pick a random recorded start">Random</button>
+      </div>
+      <div class="row">
+        <label for="cap">Scan cap</label>
+        <select id="cap"><option value="25">25</option><option value="50">50</option></select>
+        <button id="reset" title="Reset (R)">Reset</button>
+      </div>
+    </section>
+
+    <section class="group" id="manual-group">
+      <h2>Beam</h2>
+      <div class="knob" data-axis="0"><span>Focus</span><button data-d="-2">&minus;2</button><button data-d="-1">&minus;1</button><output></output><button data-d="1">+1</button><button data-d="2">+2</button></div>
+      <div class="knob" data-axis="1"><span>Stig X</span><button data-d="-2">&minus;2</button><button data-d="-1">&minus;1</button><output></output><button data-d="1">+1</button><button data-d="2">+2</button></div>
+      <div class="knob" data-axis="2"><span>Stig Y</span><button data-d="-2">&minus;2</button><button data-d="-1">&minus;1</button><output></output><button data-d="1">+1</button><button data-d="2">+2</button></div>
+      <div class="row actions">
+        <button id="scan" class="primary" title="Acquire at the requested setting (Enter)">Scan</button>
+        <button id="stop" class="stop" title="Declare this setting focused (X)">STOP</button>
+      </div>
+      <p class="keys">Keys: A/D focus, W/S stig X, Q/E stig Y (Shift for 2 steps), Enter scan, X stop.</p>
+    </section>
+
+    <section class="group" id="auto-group">
+      <h2>Controller</h2>
+      <div class="row"><label for="arm-a" id="arm-a-label">Run</label><select id="arm-a"></select></div>
+      <div class="row" id="arm-b-row"><label for="arm-b">Against</label><select id="arm-b"></select></div>
+      <div class="row transport">
+        <button id="back" title="Previous paid scan (Left arrow)">&#9664;</button>
+        <button id="play" class="primary" title="Run or pause (Space)">Run</button>
+        <button id="step" title="Next paid scan (Right arrow)">&#9654;</button>
+        <select id="rate" aria-label="Rate"><option value="700">Slow</option><option value="320" selected>Normal</option><option value="120">Fast</option></select>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Readout</h2>
+      <table class="readout" id="readout"></table>
+    </section>
+
+    <section class="group">
+      <h2>Navigator <small>steps from start</small></h2>
+      <svg id="nav" viewBox="0 0 300 104" role="img" aria-label="Acquired settings projected on three planes"></svg>
+    </section>
+
+    <section class="group result" id="result" hidden></section>
+  </aside>
+</main>
+
+<details class="log" id="log">
+  <summary>Event log</summary>
+  <div id="log-tables"></div>
+</details>
+
+<footer class="status" id="status">
+  <span id="status-frame"></span>
+  <span id="status-scan"></span>
+  <span id="status-engine"></span>
+</footer>
+
+<dialog id="about">
+  <h2>About this workstation</h2>
+  <p>Every image is a real SEM-FASTGym micrograph from volume vol_20: a recorded 9 × 9 × 9 lattice of focus and stigmator settings, extended two steps on each side by frames the SEM-FASTGym simulator renders. Frames from that margin are marked as rendered.</p>
+  <p>The controllers run in this page. The learned policy is the frozen LAST model, exported tree for tree; the classical controller is the SEM-FASTGym quadratic line search on Tenengrad sharpness. Scan accounting follows the simulator: the first frame, every move and every return cost one scan, cached scores and STOP are free, and a move past the margin ends the episode. This page reproduces all 7,290 frozen vol_20 episodes of the five controllers at both caps exactly.</p>
+  <p>Settings are shown in lattice steps from the start, as the controllers see them. The expert setting appears only when an episode ends. This is an offline replay of recorded data, not a live microscope.</p>
+  <p>Data: SEM-FASTGym v1.0, <a href="https://doi.org/10.5281/zenodo.25042491">doi:10.5281/zenodo.25042491</a>, CC BY 4.0. Simulator and classical search: <a href="https://github.com/zzy-kevin/SEM-FASTGym/tree/95d5048c8623050ba747a8a16940952c23c87350">SEM-FASTGym 95d5048</a>, MIT. LAST: MIT.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
